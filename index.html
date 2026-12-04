@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoldWeb — PS4 Host</title>
+<style>
+:root{--bg:#111827;--panel:#1e2b3b;--panel2:#243448;--line:#394b60;--text:#e8edf4;--muted:#aab6c5;--blue:#3479e6;--gold:#d8aa55;--gold-light:#f0ca7a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,Helvetica,sans-serif;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+#sparkles{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+header,main,.modal-backdrop,.toast{position:relative;z-index:1}
+header{height:64px;background:#101a28;border-bottom:1px solid #29394c;display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:bold}
+.logo{font-size:27px;font-weight:900;letter-spacing:-8px;padding-right:8px;line-height:1}
+.logo .g{color:#4388f2}.logo .h{color:var(--gold);position:relative;top:3px}
+.brand small{display:block;color:#9aa8b9;font-size:9px;letter-spacing:1.6px;font-weight:normal;margin-top:1px}
+.actions{display:flex;gap:7px}
+.icon,.cache{height:36px;min-width:38px;border:1px solid #304257;background:#1e2c3d;border-radius:6px}
+.icon:hover,.cache:hover{background:#2b3d52}
+.cache{padding:0 12px;font-size:12px}
+main{padding:16px;max-width:1800px;margin:auto}
+.hero{min-height:360px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px 12px}
+.logo-large{width:112px;height:112px;border-radius:50%;background:#1e2b3b;border:1px solid #34465c;display:grid;place-items:center;margin-bottom:15px}
+.logo-large .logo{font-size:65px;letter-spacing:-18px;padding-right:18px}
+.start{width:min(360px,90%);height:48px;background:var(--blue);border:1px solid #5592f1;border-radius:5px;font-weight:bold;font-size:15px;margin-top:22px}
+.start:hover{background:#4286ed}
+.platform{color:#ed656b;margin:12px 0 2px}
+.subtle{color:var(--muted);font-size:12px}
+.flavor{margin-top:19px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 18px;min-width:340px}
+.flavor h3{margin:0 0 12px;font-size:15px}
+.choices{display:flex;justify-content:center;gap:12px}
+.choice{background:#2a3b50;border:1px solid transparent;border-radius:5px;padding:8px 14px;font-weight:bold}
+.choice.active{border-color:var(--blue);background:#263d5e}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;background:#e8edf4;border:2px solid #fff;margin-right:7px;vertical-align:-2px}
+.choice.active .dot{background:var(--blue);border-color:#79aaff}
+.down{font-size:22px;margin-top:24px;color:#dce4ed}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:15px;max-width:900px;margin:0 auto}
+.panel{background:var(--panel);border:1px solid #304257;border-radius:6px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;padding:17px 19px 13px}
+.panel-head h2{margin:0;font-size:17px}
+.rate{font-size:12px;font-weight:bold}
+.console{height:370px;margin:15px 19px;background:#0e151f;border:1px solid #2b3b4e;border-radius:5px;padding:15px;text-align:center;color:#cbd5e1;font:12px Consolas,monospace}
+.controls{display:flex;gap:9px;padding:0 19px 18px;align-items:center}
+.controls .choice{font-size:12px;padding:8px 11px}
+.run{height:37px;flex:1;background:var(--blue);border:0;border-radius:5px;font-size:17px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);margin:6px 19px 0;border-bottom:1px solid #405166}
+.tab{border:0;background:none;color:#b5c0ce;padding:12px 6px}
+.tab.active{color:#72a7ff;border-bottom:2px solid var(--blue);font-weight:bold}
+.list{padding:13px 17px;max-height:620px;overflow:auto}
+.payload{border:1px solid #405267;border-radius:8px;padding:15px 16px;margin-bottom:12px;background:#202e3f}
+.payload h3{margin:0 0 2px;font-size:15px}
+.payload-top{display:flex;justify-content:space-between;gap:8px}
+.author{font-size:11px;color:#d1d9e3}
+.tag{font-size:10px;color:#b9d8c8;background:#2c4b42;border-radius:12px;padding:4px 8px;height:max-content}
+.payload p{color:#c0cad7;font-size:13px;line-height:1.5;margin:12px 0 6px}
+.fw{font-size:11px;color:var(--gold-light)}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#050a12b8;align-items:center;justify-content:center;padding:15px;z-index:5}
+.modal-backdrop.show{display:flex}
+.modal{width:min(100%,550px);max-height:88vh;overflow:auto;background:var(--panel);border:1px solid #40536a;border-radius:7px}
+.modal-head{display:flex;justify-content:space-between;padding:16px 19px;border-bottom:1px solid var(--line)}
+.modal-head h2{margin:0;font-size:19px}.x{background:none;border:0;font-size:23px}
+.modal-body{padding:17px 19px}.section{font-weight:bold;margin:0 0 11px}
+.options{display:flex;flex-wrap:wrap;gap:11px 17px;margin-bottom:20px;color:#c5cfdb}
+.options label{display:flex;align-items:center;gap:6px}
+input{accent-color:var(--blue)}
+.close{width:calc(100% - 38px);margin:0 19px 18px;height:38px;background:var(--blue);border:0;border-radius:4px;font-weight:bold}
+.note{font-size:12px;color:var(--muted)}
+.toast{display:none;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#26384d;border:1px solid #4a627d;padding:10px 15px;border-radius:6px;white-space:nowrap;z-index:9}
+body.compact .hero { min-height:270px; padding:12px; }
+body.compact .logo-large { width:82px; height:82px; }
+body.compact main { padding-top:8px; }
+@media(max-width:850px){.grid{grid-template-columns:1fr}.console{height:290px}}
+@media(max-width:520px){header{padding:0 10px}.brand{font-size:16px}.icon{min-width:33px}.cache{font-size:11px;padding:0 8px}main{padding:10px}.hero{min-height:330px}.flavor{min-width:0;width:min(100%,340px)}.console{height:240px;margin:12px}.panel-head{padding:14px}.controls{padding:0 12px 13px;gap:6px}.controls .choice{font-size:11px;padding:8px}.tabs{margin:5px 12px 0}.list{padding:11px}}
+@media(prefers-reduced-motion:reduce){.sparkle{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sparkles" aria-hidden="true"></canvas>
+<header>
+ <div class="brand"><div class="logo"><span class="g">G</span><span class="h">H</span></div><div>GoldWeb<small>PS4 HOST</small></div></div>
+ <div class="actions">
+  <button class="icon" title="Settings" onclick="showModal('settings')">⚙</button>
+  <button class="icon" title="About" onclick="showModal('about')">ⓘ</button>
+  <button class="icon" title="Customization" onclick="showModal('custom')">☷</button>
+  <button class="cache" onclick="notify('Demo: cache update is not connected.')">Update Cache</button>
+ </div>
+</header>
+<main>
+ <section class="hero">
+  <div class="logo-large"><div class="logo"><span class="g">G</span><span class="h">H</span></div></div>
+  <div style="font-size:22px;font-weight:bold">GoldWeb <span style="color:var(--gold)">Host</span></div>
+  <div class="subtle" style="margin-top:5px">GoldHEN host — press start</div>
+  <div class="platform">You are not on a PS4, platform: Windows</div>
+  <div class="subtle">GoldHEN · GoldHEN host · GoldWeb Version 1.0</div>
+  <div class="flavor"><h3>GoldHEN</h3><div class="choices">
+   <button class="choice active" onclick="choose(this)"><i class="dot"></i>GoldHEN</button>
+   
+  </div></div>
+  <button class="start" onclick="notify('Preview only — connect from a supported PS4 browser to use a real host.')">▶ &nbsp; Click to Start</button>
+  <div class="down">⌄</div>
+ </section>
+ <section class="grid">
+  <div class="panel">
+   <div class="panel-head"><h2>Exploit status</h2><span class="rate">Success Rate: - (0/0)</span></div>
+   <div class="console" id="console">Waiting for user action</div>
+   <div class="controls">
+    <button class="choice active" type="button"><i class="dot"></i>GoldHEN</button>
+    <button class="run" onclick="notify('Preview only — no exploit or payload is executed.')">▷</button>
+   </div>
+  </div>
+ </section>
+</main>
+<div class="modal-backdrop" id="settings" onclick="outside(event,'settings')"><div class="modal">
+ <div class="modal-head"><h2>Settings</h2><button class="x" onclick="hideModal('settings')">×</button></div>
+ <div class="modal-body">
+  <div class="section">GoldHEN Versions</div><div class="options"><label><input type="radio" name="ver" value="2.4b18.14" checked> GoldHEN v2.4b18.14 — Latest</label></div><details style="margin:-8px 0 20px"><summary>Other versions</summary><p class="note">Version list preview</p></details>
+  <div class="section">Exploit Chain</div><div class="options">
+   <label><input type="radio" name="chain" value="psfree-modular" checked> PSFree Lapse modular</label><label><input type="radio" name="chain" value="psfree-modular"> PSFree Lapse bundle</label><label><input type="radio" name="chain" value="psfree-modular"> BadHoist</label><label><input type="radio" name="chain" value="psfree-modular"> CSSFontFace Netctrl</label><label><input type="radio" name="chain" value="psfree-modular"> CSSFontFace Lapse</label><label><input type="radio" name="chain" value="psfree-modular"> Slopkit Lapse</label><label><input type="radio" name="chain" value="psfree-modular"> Slopkit Netctrl</label><label><input type="radio" name="chain" value="psfree-modular"> Slopkit Relapse</label><label><input type="radio" name="chain" value="psfree-modular"> Bpf Double Free</label><label><input type="radio" name="chain" value="psfree-modular"> Slopkit Afterglow</label><label><input type="radio" name="chain" value="psfree-modular"> Wobkot lapse</label>
+  </div>
+  <div class="section">Options</div><div class="options" style="display:grid">
+   <label><input type="checkbox" id="advancedPayloads"> Show advanced payloads</label><label><input type="checkbox" id="advancedPayloads"> Auto Jailbreak</label><label><input type="checkbox" id="advancedPayloads"> Auto-Retry Jailbreak</label><label><input type="checkbox" id="advancedPayloads"> Reload after a successful jailbreak</label><label><input type="checkbox" id="advancedPayloads"> Barebone Jailbreak Experience</label>
+  </div><p class="note">Interface preview only. These controls do not configure a console.</p>
+ </div><button class="close" onclick="saveSettings();hideModal('settings')">Save &amp; Close</button>
+</div></div>
+<div class="modal-backdrop" id="about" onclick="outside(event,'about')"><div class="modal">
+ <div class="modal-head"><h2>About GoldWeb</h2><button class="x" onclick="hideModal('about')">×</button></div>
+ <div class="modal-body"><div class="section">GoldWeb — Version 1.0</div><p>A simple community-style interface concept for a PS4 host dashboard.</p><p>Hosted as a standalone front-end demo.</p><div class="section">Supported PS4 firmware</div><div class="options">4.50–5.07　6.7x　7.xx　8.xx　9.xx　10.xx　11.xx　12.xx　13.xx　14.0x</div><p class="note">Firmware labels are sample UI content, not a compatibility claim.</p><div class="section">Credits</div><p>Community developers · Payload authors · Open-source contributors</p></div><button class="close" onclick="hideModal('about')">Close</button>
+</div></div>
+<div class="modal-backdrop" id="custom" onclick="outside(event,'custom')"><div class="modal">
+ <div class="modal-head"><h2>Customization</h2><button class="x" onclick="hideModal('custom')">×</button></div>
+ <div class="modal-body"><div class="section">Language</div><div class="options"><label><input type="radio" name="lang" value="en" checked> English</label><label><input type="radio" name="lang" value="en"> فارسی</label><label><input type="radio" name="lang" value="en"> العربية</label><label><input type="radio" name="lang" value="en"> Русский</label><label><input type="radio" name="lang" value="en"> Español</label><label><input type="radio" name="lang" value="en"> Türkçe</label><label><input type="radio" name="lang" value="en"> Deutsch</label><label><input type="radio" name="lang" value="en"> 简体中文</label></div>
+ <div class="section">Layout</div><div class="options"><label><input type="radio" name="layout" value="default" checked> Default</label><label><input type="radio" name="layout" value="default"> Compact</label></div>
+ <div class="section">Theme</div><div class="options"><label><input type="radio" name="theme" value="default" checked onchange="applyCustomization()"> Default</label><label><input type="radio" name="theme" value="default" onchange="applyCustomization()"> Blue</label><label><input type="radio" name="theme" value="default" onchange="applyCustomization()"> GoldWeb</label></div>
+ <div class="section">Background sparkles</div><div class="options"><label><input type="checkbox" id="sparkleToggle" checked onchange="applyCustomization()"> Enable gold sparkles</label></div></div><button class="close" onclick="hideModal('custom')">Close</button>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+function showModal(id){document.getElementById(id).classList.add('show')}function hideModal(id){document.getElementById(id).classList.remove('show')}function outside(e,id){if(e.target.id===id)hideModal(id)}
+let toastTimer;function notify(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',2800)}
+const PREF_KEY = "goldweb-preferences-v1";
+
+function getPrefs() {
+  try { return JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); }
+  catch { return {}; }
+}
+
+function savePrefs(prefs) {
+  localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
+}
+
+function selected(name) {
+  return document.querySelector(`input[name="${name}"]:checked`)?.value || "";
+}
+
+function setTheme(theme) {
+  const root = document.documentElement;
+  if (theme === "gold") {
+    root.style.setProperty("--blue", "#bd9142");
+    root.style.setProperty("--gold", "#e2b65f");
+  } else if (theme === "blue") {
+    root.style.setProperty("--blue", "#3479e6");
+    root.style.setProperty("--gold", "#b9a16e");
+  } else {
+    root.style.setProperty("--blue", "#3479e6");
+    root.style.setProperty("--gold", "#d8aa55");
+  }
+}
+
+function applyCustomization() {
+  const prefs = getPrefs();
+  prefs.language = selected("lang");
+  prefs.layout = selected("layout");
+  prefs.theme = selected("theme");
+  prefs.sparkles = document.getElementById("sparkleToggle").checked;
+  savePrefs(prefs);
+  setTheme(prefs.theme);
+  document.body.classList.toggle("compact", prefs.layout === "compact");
+  toggleSparkles(prefs.sparkles);
+}
+
+function saveSettings() {
+  const prefs = getPrefs();
+  prefs.version = selected("ver");
+  prefs.chain = selected("chain");
+
+  ["advancedPayloads","autoJailbreak","autoRetry","reloadAfter","barebone"]
+    .forEach(id => {
+      const el = document.getElementById(id);
+      if (el) prefs[id] = el.checked;
+    });
+
+  savePrefs(prefs);
+  notify("Settings saved successfully.");
+}
+
+function restorePreferences() {
+  const prefs = getPrefs();
+
+  ["lang","layout","theme","ver","chain"].forEach(name => {
+    if (!prefs[name]) return;
+    const input = document.querySelector(
+      `input[name="${name}"][value="${prefs[name]}"]`
+    );
+    if (input) input.checked = true;
+  });
+
+  ["advancedPayloads","autoJailbreak","autoRetry","reloadAfter","barebone"]
+    .forEach(id => {
+      const el = document.getElementById(id);
+      if (el && typeof prefs[id] === "boolean") el.checked = prefs[id];
+    });
+
+  if (typeof prefs.sparkles === "boolean") {
+    document.getElementById("sparkleToggle").checked = prefs.sparkles;
+  }
+
+  setTheme(prefs.theme || "default");
+  document.body.classList.toggle("compact", prefs.layout === "compact");
+  toggleSparkles(prefs.sparkles !== false);
+}
+/* Small, low-contrast gold particles; no large glows or distracting movement. */
+const canvas=document.getElementById('sparkles'),ctx=canvas.getContext('2d');let particles=[],raf=0,enabled=true,w=0,h=0;
+function resize(){const d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*d;canvas.height=h*d;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(d,0,0,d,0,0);particles=Array.from({length:Math.max(28,Math.floor(w*h/26000))},()=>({x:Math.random()*w,y:Math.random()*h,r:.5+Math.random()*1.25,a:.18+Math.random()*.42,s:.12+Math.random()*.32,phase:Math.random()*6.28,drift:(Math.random()-.5)*.16}))}
+function draw(){if(!enabled)return;ctx.clearRect(0,0,w,h);for(const p of particles){p.y-=p.s;p.x+=p.drift;p.phase+=.025;if(p.y<-4){p.y=h+4;p.x=Math.random()*w}if(p.x<-4)p.x=w+4;if(p.x>w+4)p.x=-4;const alpha=p.a*(.65+.35*Math.sin(p.phase));ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(224,181,99,${alpha})`;ctx.fill()}raf=requestAnimationFrame(draw)}
+function toggleSparkles(on){enabled=on;if(raf)cancelAnimationFrame(raf);ctx.clearRect(0,0,w,h);if(enabled)draw()}
+addEventListener('resize',resize);resize();draw();restorePreferences();
+</script>
+</body></html>
